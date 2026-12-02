@@ -3,21 +3,25 @@
     ViewData["Title"] = "Products";
 }
 
+@Html.AntiForgeryToken()
+
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <h1 class="h3 mb-0">Our Products</h1>
-    <input type="text" id="searchBox" class="form-control" style="max-width: 320px"
-           placeholder="Search products..." />
+    <input type="text" id="searchBox" class="form-control" style="max-width: 320px" placeholder="Search products..." />
 </div>
 
 <div id="productResults">
     <partial name="_ProductCards" model="Model" />
 </div>
 
+@await Component.InvokeAsync("RecentlyViewed")
+
 @section Scripts {
     <script>
         $(function () {
             var timer;
 
+            // Live search
             $("#searchBox").on("input", function () {
                 var term = $(this).val();
                 clearTimeout(timer);
@@ -35,6 +39,38 @@
                         }
                     });
                 }, 300);
+            });
+
+            // Add to cart (event delegation)
+            $("#productResults").on("click", ".btn-add", function () {
+                var button = $(this);
+                var productId = button.data("id");
+                button.prop("disabled", true);
+
+                $.ajax({
+                    url: '@Url.Action("Add", "Cart")',
+                    type: "POST",
+                    data: { productId: productId },
+                    headers: {
+                        "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (result) {
+                        if (result.success) {
+                            $("#cartCount").text(result.count);
+                            button.text("Added");
+                            setTimeout(function () {
+                                button.text("Add to Cart").prop("disabled", false);
+                            }, 1000);
+                        } else {
+                            alert(result.message);
+                            button.prop("disabled", false);
+                        }
+                    },
+                    error: function () {
+                        alert("Something went wrong.");
+                        button.prop("disabled", false);
+                    }
+                });
             });
         });
     </script>

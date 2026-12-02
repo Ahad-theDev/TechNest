@@ -1,0 +1,42 @@
+@model List<TechNest.Models.Notification>
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<h1 class="h3 mb-4">Notifications</h1>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No notifications yet.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Message</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var n in Model)
+            {
+                <tr>
+                    <td>@n.CreatedAt.ToLocalTime().ToString("g")</td>
+                    <td>@n.Message</td>
+                    <td>
+                        @if (n.IsRead)
+                        {
+                            <span class="badge bg-secondary">Read</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary">New</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

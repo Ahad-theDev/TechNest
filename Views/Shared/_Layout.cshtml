@@ -42,6 +42,10 @@
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Notifications"
+                                   asp-action="Index">Notifications</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Admin Home</a>
                             </li>
                             <li class="nav-item">
@@ -49,6 +53,8 @@
                                     Categories</a>
                                 </li>
                             }
+                            @await Component.InvokeAsync("CartSummary")
+                            @* <partial name="_CartLink" /> *@
                         </ul>
                         <partial name="_LoginPartial" />
                     </div>

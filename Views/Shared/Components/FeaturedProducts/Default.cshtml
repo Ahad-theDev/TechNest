@@ -1,0 +1,23 @@
+@model List<TechNest.Models.Product>
+
+@if (Model.Any())
+{
+    <h2 class="mt-5 mb-3">New Arrivals</h2>
+    <div class="row g-4">
+        @foreach (var p in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">@p.CategoryName</span>
+                        <h5 class="card-title">@p.Name</h5>
+                        <p class="card-text text-muted">@p.Description</p>
+                    </div>
+                    <div class="card-footer">
+                        <strong>Rs @p.Price.ToString("N0")</strong>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

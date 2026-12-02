@@ -12,14 +12,29 @@
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
                     <span class="badge bg-secondary mb-2">@p.CategoryName</span>
-                    <h5 class="card-title">@p.Name</h5>
+                    <h5 class="card-title">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id"
+                           class="text-decoration-none text-dark">@p.Name</a>
+                    </h5>
                     <p class="card-text text-muted">@p.Description</p>
                 </div>
-                <div class="card-footer d-flex justify-content-between align-items-center">
-                    <strong>Rs @p.Price.ToString("N0")</strong>
-                    <small class="text-muted">@p.Stock in stock</small>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong>Rs @p.Price.ToString("N0")</strong>
+                        <small class="text-muted">@p.Stock in stock</small>
+                    </div>
+
+                </div>
+                @if (User.IsInRole("Customer"))
+                {
+                    <button type="button" class="btn btn-sm btn-primary w-100 btn-add" data-id="@p.Id">Add to Cart</button>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-outline-primary w-100">Login to
+                        buy</a>
+                    }
                 </div>
             </div>
-        </div>
-    }
-</div>
+        }
+    </div>

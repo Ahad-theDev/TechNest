@@ -1,0 +1,14 @@
+@using System.Security.Claims
+@inject TechNest.Repositories.ICartRepository Cart
+
+@if(User.IsInRole("Customer"))
+{
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    var count = await Cart.CountAsync(userId);
+
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-controller="Cart" asp-action="Index">
+            Cart <span id="cartCount" class="badge bg-primary">@count</span>
+        </a>
+    </li>
+}
