@@ -1,0 +1,17 @@
+[Unit]
+Description=TechNest ASP.NET Core web app
+After=network.target docker.service
+
+[Service]
+WorkingDirectory=/opt/technest
+ExecStart=/usr/bin/dotnet /opt/technest/TechNest.dll
+Restart=always
+RestartSec=5
+User=technest
+SyslogIdentifier=technest
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://localhost:5000
+EnvironmentFile=/etc/technest.env
+
+[Install]
+WantedBy=multi-user.target
