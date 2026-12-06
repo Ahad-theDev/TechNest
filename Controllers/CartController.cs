@@ -2,7 +2,9 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TechNest.Repositories;
-
+using TechNest.Hubs;
+using Microsoft.AspNetCore.SignalR;
+using TechNest.Models;
 namespace TechNest.Controllers;
 
 [Authorize(Roles = "Customer")]
@@ -10,11 +12,19 @@ public class CartController : Controller
 {
     private readonly ICartRepository _cart;
     private readonly IProductRepository _products;
+    private readonly IRepository<Notification> _notifications;
+    private readonly IHubContext<NotificationHub> _hub;
 
-    public CartController(ICartRepository cart, IProductRepository products)
+    public CartController(
+        ICartRepository cart,
+        IProductRepository products,
+        IRepository<Notification> notifications,
+        IHubContext<NotificationHub> hub)
     {
         _cart = cart;
         _products = products;
+        _notifications = notifications;
+        _hub = hub;
     }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -41,6 +51,9 @@ public class CartController : Controller
 
         await _cart.AddOrIncreaseAsync(UserId, productId);
         var count = await _cart.CountAsync(UserId);
+        var message = $"{User.Identity?.Name} added \"{product.Name}\" to the cart";
+        await _notifications.AddAsync(new Notification { Message = message });
+        await _hub.Clients.Group("Admins").SendAsync("ReceiveNotification", message);
         return Json(new { success = true, count });
     }
 

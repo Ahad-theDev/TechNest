@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TechNest.Models;
 using TechNest.Repositories;
+using Microsoft.Extensions.Caching.Memory;
+using TechNest.Helpers;
 
 namespace TechNest.Controllers;
 
@@ -9,10 +11,12 @@ namespace TechNest.Controllers;
 public class CategoriesController : Controller
 {
     private readonly ICategoryRepository _categories;
+    private readonly IMemoryCache _cache;
 
-    public CategoriesController(ICategoryRepository categories)
+    public CategoriesController(ICategoryRepository categories,IMemoryCache cache)
     {
         _categories = categories;
+        _cache = cache;
     }
 
     public async Task<IActionResult> Index()
@@ -36,6 +40,7 @@ public class CategoriesController : Controller
             return View(category);
         }
         await _categories.AddAsync(category);
+        _cache.Remove(CacheKeys.Categories);
         return RedirectToAction(nameof(Index));
     }
 
@@ -43,7 +48,13 @@ public class CategoriesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
+        // var deleted = await _categories.DeleteAsync(id);
+        // return Json(new {sucess = deleted});
         var deleted = await _categories.DeleteAsync(id);
-        return Json(new {sucess = deleted});
+        if(deleted)
+        {
+            _cache.Remove(CacheKeys.Categories);
+        }
+        return Json(new {success = deleted});
     }
 }

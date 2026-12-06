@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TechNest.Data;
 using TechNest.Models;
 using TechNest.Repositories;
+using TechNest.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +31,9 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
+
+builder.Services.AddMemoryCache();
+builder.Services.AddSignalR();
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
@@ -90,4 +94,5 @@ app.MapControllerRoute(
 app.MapRazorPages()
    .WithStaticAssets();
 
+app.MapHub<NotificationHub>("/hubs/notifications");
 app.Run();
